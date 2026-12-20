@@ -71,7 +71,7 @@ def generate(team: str) -> dict[str, str]:
     for _ in range(3):
         first = END - timedelta(seconds=int(rnd.random() * 2 * 86400) + 3600)
         svc = services[int(rnd.random() * len(services)) % len(services)]
-        merged = _iso(first + timedelta(hours=4)) if rnd.random() < 0.5 else ""
+        merged = _iso(min(first + timedelta(hours=4), END)) if rnd.random() < 0.5 else ""
         changes.append([f"c{len(changes) + 1:04d}", svc, _iso(first), merged, ""])
     incidents: list[list[str]] = []
     for k, (did, ts, svc, status) in enumerate(deploys):
