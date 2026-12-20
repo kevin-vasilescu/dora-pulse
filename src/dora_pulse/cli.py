@@ -11,6 +11,8 @@ from pathlib import Path
 from dora_pulse import __version__
 from dora_pulse.analysis import Analysis, analyze
 from dora_pulse.bands import LEVELS, rank
+from dora_pulse.charts import CHARTS
+from dora_pulse.htmlreport import render_html, render_service_html
 from dora_pulse.loader import load_team
 from dora_pulse.models import Config, DataError
 from dora_pulse.report import (
@@ -19,8 +21,8 @@ from dora_pulse.report import (
 )
 from dora_pulse.samples import write_samples
 
-RENDERERS = {"text": render_text, "md": render_markdown, "json": render_json, "csv": render_csv}
-EXT = {"text": "txt", "md": "md", "json": "json", "csv": "csv"}
+RENDERERS = {"text": render_text, "md": render_markdown, "json": render_json, "csv": render_csv, "html": render_html}
+EXT = {"text": "txt", "md": "md", "json": "json", "csv": "csv", "html": "html"}
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -42,6 +44,7 @@ def _parser() -> argparse.ArgumentParser:
     a.add_argument("--out-dir")
     a.add_argument("--formats", default="md,json,csv")
     a.add_argument("--per-service", action="store_true")
+    a.add_argument("--svg", action="store_true")
     b = sub.add_parser("bands", help="print the band table")
     b.add_argument("--format", choices=["text", "md", "csv"], default="text")
     v = sub.add_parser("validate", help="validate a team directory")
@@ -69,7 +72,7 @@ def _analyze(ns: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     formats = [f.strip() for f in ns.formats.split(",") if f.strip()]
     bad = [f for f in formats if f not in RENDERERS]
     if bad:
-        parser.error(f"unsupported format '{bad[0]}' (HTML and SVG output are not available in this version)")
+        parser.error(f"unsupported format '{bad[0]}' (use text, md, json, csv or html)")
     ds = load_team(*_paths(ns))
     cfg = Config(ns.window_days, ns.as_of, ns.environment, tuple(ns.service))
     try:
@@ -87,12 +90,17 @@ def _emit(ns: argparse.Namespace, a: Analysis, formats: list[str]) -> None:
     if ns.out_dir:
         base = Path(ns.out_dir) / a.team
         for fmt in formats:
-            _write(base / f"report.{EXT[fmt]}", RENDERERS[fmt](a))
+            text = render_html(a, ns.per_service) if fmt == "html" else RENDERERS[fmt](a)
+            _write(base / f"report.{EXT[fmt]}", text)
         for name, text in tables(a).items():
             _write(base / "tables" / name, text)
         if ns.per_service:
             for svc in a.services:
                 _write(base / "services" / f"{svc}.md", service_markdown(a, svc))
+                _write(base / "services" / f"{svc}.html", render_service_html(a, svc))
+        if ns.svg:
+            for name, chart in CHARTS.items():
+                _write(base / "charts" / f"{name}.svg", chart(a, True) + "\n")
         print(headline(a))
         return
     text = RENDERERS[ns.format](a)

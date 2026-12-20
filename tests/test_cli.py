@@ -27,7 +27,7 @@ def test_usage_errors() -> None:
     assert main([*BASE, "--out", "x", "--out-dir", "y"]) == 2
     assert main([*BASE, "--window-days", "366"]) == 2
     assert main([*BASE, "--window-days", "0"]) == 2
-    assert main([*BASE, "--format", "html"]) == 2
+    assert main([*BASE, "--format", "pdf"]) == 2
     assert main([]) == 2
 
 
@@ -52,7 +52,7 @@ def test_out_dir_and_determinism(tmp_path: Path) -> None:
     assert main([*args, "--out-dir", str(tmp_path / "a")]) == 0
     assert main([*args, "--out-dir", str(tmp_path / "b")]) == 0
     files = sorted(p.relative_to(tmp_path / "a") for p in (tmp_path / "a").rglob("*") if p.is_file())
-    assert len(files) == 3 + 5 + 2
+    assert len(files) == 3 + 5 + 4
     for f in files:
         assert (tmp_path / "a" / f).read_bytes() == (tmp_path / "b" / f).read_bytes()
         assert b"\r" not in (tmp_path / "a" / f).read_bytes()
