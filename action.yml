@@ -1,0 +1,22 @@
+name: dora-pulse
+description: Compute DORA metrics from CSV exports and gate on the weakest band.
+inputs:
+  team-dir:
+    description: Directory with deployments.csv, changes.csv and incidents.csv
+    required: true
+  window-days:
+    description: Window length in days
+    default: "30"
+  fail-below:
+    description: Exit 3 when the weakest band ranks below this level (low, medium, high or elite)
+    default: low
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+    - run: python -m pip install "${{ github.action_path }}"
+      shell: bash
+    - run: dorapulse analyze "${{ inputs.team-dir }}" --window-days "${{ inputs.window-days }}" --fail-below "${{ inputs.fail-below }}"
+      shell: bash

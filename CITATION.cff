@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: dora-pulse
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/kevin-vasilescu/dora-pulse
+authors:
+  - family-names: Vasilescu
+    given-names: Kevin
+abstract: Compute the four DORA delivery metrics from plain CSV exports of deployments, changes and incidents.
