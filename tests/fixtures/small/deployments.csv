@@ -1,0 +1,11 @@
+deploy_id,timestamp,service,environment,status
+d0,2025-02-20T12:00:00Z,api,production,success
+d1,2025-03-03T10:00:00Z,api,production,success
+d2,2025-03-05T15:00:00Z,api,production,success
+d9,2025-03-07T12:00:00Z,api,staging,success
+d3,2025-03-10T09:00:00Z,web,production,failed
+d4,2025-03-10T11:00:00Z,web,production,success
+d5,2025-03-17T14:00:00Z,api,production,success
+d6,2025-03-24T16:00:00Z,api,production,rolled_back
+d7,2025-03-25T10:00:00Z,api,production,success
+d8,2025-03-28T12:00:00Z,web,production,success
